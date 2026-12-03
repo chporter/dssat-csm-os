@@ -219,9 +219,39 @@ C-----------------------------------------------------------------------
       STNMNSN = 0.0   
       STWSSN = 0.0    
 
+!=========================================================================
+!     TEMP CHP Add printout for SENES variables
+!     whole leaf calculations
+      NatSen = 0.0
+      NMobSen = 0.0
+      LoLitSen = 0.0
+      WaterSen = 0.0
+      R7Sen = 0.0
+!     end temp chp
+!=========================================================================
+
+!     Leaf cohort data
+      NatSen_c = 0.0
+      NMobSen_c = 0.0
+      LoLitSen_c = 0.0
+      WaterSen_c = 0.0
+      WatOzSen_c = 0.0
+      R7Sen_c = 0.0
+
+!     Sum of cohort data
+      LeafTotSen_sum = 0.0
+      NatSen_sum = 0.0
+      NMobSen_sum = 0.0
+      LoLitSen_sum = 0.0
+      WatOzSen_sum = 0.0
+      R7Sen_sum = 0.0
+      StemTotSen_sum = 0.0
+
       DO I = 1,5
         SWFCAB(I) = 1.0
       ENDDO
+      RATTP = 1.0
+      PORLFT = 0.0
 
 !=========================================================================
 !     TEMP CHP Add printout for SENES variables
@@ -291,6 +321,7 @@ C-----------------------------------------------------------------------
       NMobSen_c = 0.0
       LoLitSen_c = 0.0
       WaterSen_c = 0.0
+      WatOzSen_c = 0.0
       R7Sen_c = 0.0
 
 !     Sum of cohort data

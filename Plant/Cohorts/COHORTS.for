@@ -241,6 +241,19 @@ C=======================================================================
       LFAREA    = 0.0 !Leaf area (cm2[leaf]/m2)
       LFAREAH   = 0.0 !healthy leaf area (cm2[leaf]/m2)
 
+      LAIMX = 0.0
+      SLA   = 0.0
+      SLAAD = 0.0
+      STMWT = 0.0
+      WCRLF = 0.0
+      WCRST = 0.0
+      WNRLF = 0.0
+      WNRST = 0.0
+      WTLF  = 0.0
+      WTNLF = 0.0
+      WTNST = 0.0
+      XLAI  = 0.0
+
 !     LeafLignin    = 0.0; StemLignin    = 0.0 
 !     LeafCellulose = 0.0; StemCellulose = 0.0 
 !     LeafHemicell  = 0.0; StemHemicell  = 0.0 
@@ -525,10 +538,12 @@ C=======================================================================
 !---------------------------------------------
 !     Mobile, non-structural CH2O (WCRLF, WCRST in GROW)
 !     ---------------------------
+      C_OFF_LF = 0.0; WRCLDT_c = 0.0
       CALL COFF("LEAF", MODEL,
      &  LeafMassDecrease, PCHOLFF, RHOL_c, SENCLV,  !Input
      &  C_OFF_LF, WRCLDT_c)                        !Output
 
+      C_OFF_ST = 0.0; WRCSDT_c = 0.0
       CALL COFF("STEM", MODEL,
      &  StemMassDecrease, PCHOSTF, RHOS_c, SENCSV,  !Input
      &  C_OFF_ST, WRCSDT_c)                         !Output
