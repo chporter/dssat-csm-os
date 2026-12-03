@@ -372,8 +372,6 @@
               C_OFF = 
      &            WatSen(I) * RHO(I)   !Water senescence
      &          + NSC(I) / Mass(I) * MassDecrease(I)
-!       chp: tried removing the "+ NSC ..." line at Claude's request
-!       but made little or no difference for the bean experiment test
              END SELECT
 
           CASE ('PRFRM')

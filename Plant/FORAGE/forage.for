@@ -684,10 +684,12 @@ C-----------------------------------------------------------------------
      &  VSTAGE, DWTCO, DWTLO, DWTSO,
      &  PWTCO, PWTLO, PWTSO)                         !Input/Output
 
-!      CALL COHORTS(DYNAMIC, 
-!     &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-!     &  WLDOTN, WSDOTN,                       !Input
-!     &  YRPLT)                                !Input
+      CALL COHORTS(DYNAMIC,
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
       CALL FOR_OPMOB(CONTROL, ISWITCH, 
      &  YRPLT, MDATE, DAS, YRDOY, DTX, DXR57, PGAVL, NAVL, PG, PPMFAC, 
@@ -1121,10 +1123,12 @@ C-----------------------------------------------------------------------
      &    SRCADDOT, SRNADDOT)                             !Output
 !ENDIF
 
-!      CALL COHORTS(DYNAMIC, 
-!     &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-!     &  WLDOTN, WSDOTN,                       !Input
-!     &  YRPLT)                                !Input
+      CALL COHORTS(DYNAMIC, 
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
       CALL FOR_OPMOB(CONTROL, ISWITCH, 
      &  YRPLT, MDATE, DAS, YRDOY, DTX, DXR57, PGAVL, NAVL, PG, PPMFAC, 
@@ -1483,10 +1487,14 @@ C-GH
       NGRST=WTNST
 !       write (*,*) yrdoy,WTLF,WTNLF,XLAI,WNRLF,WCRLF,NMINEP
 
-!      CALL COHORTS(EMERG, 
-!     &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-!     &  WLDOTN, WSDOTN,                       !Input
-!     &  YRPLT)                                !Input
+      CALL COHORTS(EMERG, 
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+!    &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, WTNLF, WTNST, WTLF,   WLIDOT,       !Input
+!    &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    STMWT,   WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
       WLDOTN=0
       NGRLF=0
@@ -2109,10 +2117,12 @@ C-----------------------------------------------------------------------
 C----------------------------------
 C     CALL COHORT MODEL
 C----------------------------------
-!      CALL COHORTS(DYNAMIC, 
-!     &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-!     &  WLDOTN, WSDOTN,                       !Input
-!     &  YRPLT)                                !Input
+      CALL COHORTS(DYNAMIC, 
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
       FHWAH= 0.0
       FHTOTN = 0.0
@@ -2240,10 +2250,12 @@ C-----------------------------------------------------------------------
      &  WCRSH, WRCSHD, SHCMINE, CRUSSH, CHORECOVER, NLKSPENT, NLKNUSED,
      &  NLKCHK, TNLKCHK, CMOBSR, LAIMOBR, VNMOBR)     
 
-!      CALL COHORTS(DYNAMIC, 
-!     &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-!     &  WLDOTN, WSDOTN,                       !Input
-!     &  YRPLT)                                !Input
+      CALL COHORTS(DYNAMIC, 
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
       CALL FOR_OPGROW(CONTROL, ISWITCH, 
      &    CADLF, CADST, CANHT, CANWH, CMINEA, DWNOD,  

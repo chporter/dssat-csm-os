@@ -434,12 +434,11 @@ C-----------------------------------------------------------------------
      &  TOSHMINE,TOCHMINE,HPODWT,HSDWT,HSHELWT)           !Output
       
       CALL COHORTS(DYNAMIC, 
-     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,      !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,     !Input
-     &    YRPLT,                                          !Input
-     &    LAIMX, SLA, SLAAD, XLAI,                        !Output
-     &    WTLF, WCRLF, WNRLF, WTNLF,                      !Output
-     &    STMWT, WCRST, WNRST, WTNST)                     !Output
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
       CALL OPGROW(CONTROL, ISWITCH, SoilProp, 
      &    CADLF, CADST, CANHT, CANWH, CMINEA, DWNOD, GROWTH,  
@@ -537,7 +536,7 @@ C     Initialize pest coupling point and damage variables
      &    RLV, SDNO, SHELN, SWIDOT,                       !Input/Output
      &    VSTAGE, WSHIDT, WTSD, WTSHE,                    !Input/Output
      &    ASMDOT, DISLA, NPLTD, PPLTD,                    !Output
-     &    SDDES, WLIDOT, WRIDOT, WSIDOT,SDWT)                  !Output
+     &    SDDES, WLIDOT, WRIDOT, WSIDOT,SDWT)             !Output
 
 !-----------------------------------------------------------------------
 !     Initialization call to DEMAND must preceed initialization calls
@@ -693,12 +692,11 @@ C-----------------------------------------------------------------------
 C-----------------------------------------------------------------------
 C-GH Add leaf Cohorts
       CALL COHORTS(DYNAMIC, 
-     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,      !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,     !Input
-     &    YRPLT,                                          !Input
-     &    LAIMX, SLA, SLAAD, XLAI,                        !Output
-     &    WTLF, WCRLF, WNRLF, WTNLF,                      !Output
-     &    STMWT, WCRST, WNRST, WTNST)                     !Output
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
 !-----------------------------------------------------------------------
 !     Write headings to output file GROWTH.OUT
@@ -829,16 +827,15 @@ C-GH Add leaf Cohorts
 !      WLDOTN = WTLF                                                  !
 !      WSDOTN = STMWT                                                 !
       CALL COHORTS(EMERG, 
-     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,      !Input      !
-!    &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,     !Input      !
-     &    NADLF, NADST, WTNLF, WTNST, WTLF, STMWT,        !Input      !
-     &    YRPLT,                                          !Input
-     &    LAIMX, SLA, SLAAD, XLAI,                        !Output
-     &    WTLF, WCRLF, WNRLF, WTNLF,                      !Output
-     &    STMWT, WCRST, WNRST, WTNST)                     !Output
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+!    &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, WTNLF, WTNST, WTLF,   WLIDOT,       !Input
+!    &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    STMWT,   WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 !----------------------------------------------------------------------
 
-!-----------------------------------------------------------------------
 !-----------------------------------------------------------------------
         CALL GROW(CONTROL, ISWITCH, EMERG, SOILPROP, 
      &  AGEFAC, CRUSLF, CRUSRT, CRUSSH,                   !Input
@@ -1018,7 +1015,7 @@ C-----------------------------------------------------------------------
      &    RLV, SDNO, SHELN, SWIDOT,                       !Input/Output
      &    VSTAGE, WSHIDT, WTSD, WTSHE,                    !Input/Output
      &    ASMDOT, DISLA, NPLTD, PPLTD,                    !Output
-     &    SDDES, WLIDOT, WRIDOT, WSIDOT,SDWT)                  !Output
+     &    SDDES, WLIDOT, WRIDOT, WSIDOT,SDWT)             !Output
 
         IF (ASMDOT .GT. 1.E-4) THEN
           PGAVL = PGAVL - ASMDOT
@@ -1330,12 +1327,11 @@ C     CALL COHORT MODEL
 C----------------------------------
 !      write (*,*) yrdoy,WTLF,WTNLF,XLAI,WNRLF,WCRLF,NMINEP
       CALL COHORTS(DYNAMIC, 
-     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,      !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,     !Input
-     &    YRPLT,                                          !Input
-     &    LAIMX, SLA, SLAAD, XLAI,                        !Output
-     &    WTLF, WCRLF, WNRLF, WTNLF,                      !Output
-     &    STMWT, WCRST, WNRST, WTNST)                     !Output
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
 C-----------------------------------------------------------------------
 C     Call routine to integrate growth and damage
@@ -1422,12 +1418,11 @@ C-----------------------------------------------------------------------
      &    TOSHMINE,TOCHMINE,HPODWT,HSDWT,HSHELWT)         !Output
 
       CALL COHORTS(DYNAMIC, 
-     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,      !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,     !Input
-     &    YRPLT,                                          !Input
-     &    LAIMX, SLA, SLAAD, XLAI,                        !Output
-     &    WTLF, WCRLF, WNRLF, WTNLF,                      !Output
-     &    STMWT, WCRST, WNRST, WTNST)                     !Output
+     &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
+     &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
         CALL OPGROW(CONTROL, ISWITCH, SoilProp, 
      &    CADLF, CADST, CANHT, CANWH, CMINEA, DWNOD, GROWTH,  

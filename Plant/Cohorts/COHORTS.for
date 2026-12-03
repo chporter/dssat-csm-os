@@ -112,12 +112,11 @@ C  06/07/2026 CHP added stem cohorts
 C=======================================================================
 
       SUBROUTINE COHORTS(DYNAMIC, 
-     &  CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,          !Input
-     &  NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,         !Input
-     &  YRPLT,                                !Input
-     &  LAIMX, SLA, SLAAD, XLAI,              !Output
-     &  WTLF, WCRLF, WNRLF, WTNLF,            !Output
-     &  STMWT, WCRST, WNRST, WTNST)           !Output
+     &  CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
+     &  NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &  WSDOTN, WSIDOT, YRPLT,                            !Input
+     &  LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
+     &  WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
       USE ModuleData
       USE IPCOHO_MOD
@@ -130,7 +129,8 @@ C=======================================================================
 
       INTEGER, INTENT(IN) :: DYNAMIC
       REAL, INTENT(IN) :: CADLF, CADST, DTX, F, FRLF, FRSTM, 
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN
+     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,
+     &    WLIDOT, WSIDOT
       INTEGER, INTENT(IN) :: YRPLT
       CHARACTER*92, INTENT(IN) :: FILECC
 
@@ -414,12 +414,10 @@ C=======================================================================
         ENDIF
       ENDDO
 
-!!**********************************************************************
-!!     chp 2026-11-12 - NEED TO REVISE THIS SUBROUTINE BECAUSE IT'S NOW CALLED FROM COHORTS
-!!     Calculate pest damage to cohorts
-!      CALL PestCohorts(
-!     &  WLIDOT, WSIDOT, WTLF, STMWT)   !Input
-!!**********************************************************************
+!------------------------------
+!     Calculate pest damage to cohorts
+      CALL PestCohorts(
+     &  WLIDOT, WSIDOT, WTLF, STMWT)   !Input
 
 !------------------------------
 !     LEAF and STEM LOSSES
