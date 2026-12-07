@@ -443,7 +443,7 @@ C-----------------------------------------------------------------------
      &  '       WSDOT       SCADD       SNADD      CRUSST',
      &  '      NRUSST      WSIDOT       SSDOT',
      &  '      SSNDOT       NSOFF       NSDOT',
-     &  '       NGRST      WSDOTN      WCRLDT')
+     &  '       NGRST      WSDOTN      WRCLDT')
 
 !     end temp chp
 !=========================================================================
