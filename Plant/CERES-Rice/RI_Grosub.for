@@ -641,7 +641,7 @@ CCCCC-PW
       IF (SWFAC .LT. 0.0001) THEN  ! added to prevent dividing by 0
           PRFO3 = 1.0
       ELSE
-          PRFO3 = AMIN1(1.0, (FO3*PCO2)/SWFAC) ! ozone effect added by JG
+          PRFO3 = AMIN1(1.0, (FO3*PCO2)/SWFAC) !ozone effect added by JG
       ENDIF
 
 !     JG added ozone stress 11/24/2021
@@ -1454,7 +1454,7 @@ C=======================================================================
 
       REAL ATEMP, G1, G2, G3, P5, PHINT
       REAL PLANTS, PLPH, PLTPOP, ROWSPC, SDWTPL
-      REAL FOZ1, SFOZ1, OBASE                  !JG added ozone parameters 02/03/2023
+      REAL FOZ1, SFOZ1, OBASE  !JG added ozone parameters 02/03/2023
 
 C     The variable "CONTROL" is of type "ControlType".
       TYPE (ControlType) CONTROL

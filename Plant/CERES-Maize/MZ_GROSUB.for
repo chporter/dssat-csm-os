@@ -1184,7 +1184,7 @@ C-GH 60     FORMAT(25X,F5.2,13X,F5.2,7X,F5.2)
       IF (SWFAC .LT. 0.0001) THEN  ! added to prevent dividing by 0
           PRFO3 = 1.0
       ELSE
-          PRFO3 = AMIN1(1.0, (FO3*PCO2)/SWFAC) ! ozone effect added by JG
+          PRFO3 = AMIN1(1.0, (FO3*PCO2)/SWFAC) !ozone effect added by JG
       ENDIF
 
 !     CHP 9/5/04 Added P stress
