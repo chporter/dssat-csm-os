@@ -40,16 +40,20 @@
           ELSE
 !           Adjust leaf composition based on slope and cohort age
             LeafCellFrac(I) = LeafCellFrac(I) + CELLFS * DTX
-            LeafHemiFrac(I) = LeafHemiFrac(I) + HCLLFS * DTX
-            LeafLigFrac (I) = LeafLigFrac(I)  + LIGLFS * DTX
-
             LeafCellFrac(I) = MIN(LeafCellFrac(I), CELLFX)
-            LeafHemiFrac(I) = MIN(LeafHemiFrac(I), HCLLFX)
-            LeafLigFrac (I) = MIN(LeafLigFrac (I), LIGLFX)
-
             LeafCellFrac(I) = MAX(LeafCellFrac(I), CELLFN)
-            LeafHemiFrac(I) = MAX(LeafHemiFrac(I), HCLLFN)
+
+            LeafLigFrac (I) = LeafLigFrac(I)  + LIGLFS * DTX
+            LeafLigFrac (I) = MIN(LeafLigFrac (I), LIGLFX)
             LeafLigFrac (I) = MAX(LeafLigFrac (I), LIGLFN)
+
+
+!           Relative temperature effect on hemicellulose content
+            TEMHEM = TABEX(YHEMTEM,XHEMTEM,TMAX,6)
+
+            LeafHemiFrac(I) = LeafHemiFrac(I) + HCLLFS * DTX * TEMHEM
+            LeafHemiFrac(I) = MIN(LeafHemiFrac(I), HCLLFX)
+            LeafHemiFrac(I) = MAX(LeafHemiFrac(I), HCLLFN)
           ENDIF
 
         ELSE

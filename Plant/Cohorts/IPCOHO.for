@@ -18,6 +18,9 @@
      &     CELSTN, HCLSTN, LIGSTN,   !minimum stem
      &     CELLFX, HCLLFX, LIGLFX,   !maximum leaf
      &     CELSTX, HCLSTX, LIGSTX    !maximum stem
+      REAL, DIMENSION(6) ::
+     &     XHEMTEM, !Temperature array
+     &     YHEMTEM  !Relative effect on cohort initial hemicellulose
 
       CONTAINS
 
@@ -42,6 +45,7 @@
 !     &  CELSTI, HCLSTI, LIGSTI,   !initial stem
 !     &  CELLFS, HCLLFS, LIGLFS,   !slope leaf
 !     &  CELSTS, HCLSTS, LIGSTS    !slope stem
+!     &  XHEMTEM, YHEMTEM          !temperature effect on hemicellulose
 
 !-----------------------------------------------------------------------
       IMPLICIT NONE
@@ -117,6 +121,16 @@
           READ(C80,'(6F6.0)',IOSTAT=ERR) CELLFN, HCLLFN, LIGLFN, 
 !         Minimum stem cellulose, hemicellulose, lignin (fraction)
      &                                   CELSTN, HCLSTN, LIGSTN
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+
+!         Temperature effect on new cohort hemicellulose content
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Temperature array
+          READ(C80,'(6F6.0)',IOSTAT=ERR) XHEMTEM
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Relative effect
+          READ(C80,'(6F6.0)',IOSTAT=ERR) YHEMTEM
           IF (ERR .NE. 0) CalcQual = .FALSE.
 
           IF (.NOT. CalcQual) THEN
