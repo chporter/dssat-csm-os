@@ -133,7 +133,7 @@ C=======================================================================
      &    SLA, SLDOT, STMWT, SWIDOT, SEEDNO, LINTW, LINTP
       REAL SLPF
       REAL SRDOT, SLAAD, SLNDOT, SSDOT, SSNDOT
-      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMIN, TURFAC, TAVG, TURADD,
+      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMIN, TMAX, TURFAC, TAVG,TURADD,
      &    TRNH4U, TRNO3U, TRNU, TNLEAK, TRWUP, TTFIX, TOPWT, TOTWT
       REAL TRLV
       REAL VSTAGE
@@ -235,6 +235,7 @@ C=======================================================================
       TDAY   = WEATHER % TDAY  
       TGRO   = WEATHER % TGRO  
       TGROAV = WEATHER % TGROAV
+      TMAX   = WEATHER % TMAX  
       TMIN   = WEATHER % TMIN  
       OZON7  = WEATHER % OZON7
 
@@ -435,7 +436,7 @@ C-----------------------------------------------------------------------
       
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 
@@ -692,7 +693,7 @@ C-----------------------------------------------------------------------
 C-GH Add leaf Cohorts
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 
@@ -915,7 +916,7 @@ C-GH
 
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 
@@ -1343,7 +1344,7 @@ C----------------------------------
 !      write (*,*) yrdoy,WTLF,WTNLF,XLAI,WNRLF,WCRLF,NMINEP
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 
@@ -1400,7 +1401,7 @@ C----------------------------------
 
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 

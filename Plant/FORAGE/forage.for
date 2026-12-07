@@ -131,7 +131,7 @@ C=======================================================================
       REAL SLCADDOT, SRCADDOT, SSRCADDOT, SSCADDOT
       REAL SLNADDOT, SRNADDOT, SSRNADDOT, SSNADDOT 
       REAL SRDOT, SLAAD, SLNDOT, SSDOT, SSNDOT
-      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMIN, TURFAC
+      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMAX, TMIN, TURFAC
       REAL TAVG, TURADD, TRNH4U, TRNO3U, TRNU, TNLEAK
       REAL TRWUP, TTFIX, TOPWT, TOTWT
       REAL VSTAGE
@@ -358,6 +358,7 @@ C TF/DP 2022-01-31 Simple version AutoMOW
       TDAY   = WEATHER % TDAY  
       TGRO   = WEATHER % TGRO  
       TGROAV = WEATHER % TGROAV
+      TMAX   = WEATHER % TMAX  
       TMIN   = WEATHER % TMIN  
 
 ! Disable P stress
@@ -686,7 +687,7 @@ C-----------------------------------------------------------------------
 
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 
       CALL FOR_OPMOB(CONTROL, ISWITCH, 
@@ -1123,7 +1124,7 @@ C-----------------------------------------------------------------------
 
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 
@@ -1486,7 +1487,7 @@ C-GH
 
       CALL COHORTS(EMERG, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 
@@ -2114,7 +2115,7 @@ C----------------------------------
 !      write (*,*) yrdoy,WTLF,WTNLF,XLAI,WNRLF,WCRLF,NMINEP
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 
       FHWAH= 0.0
@@ -2245,7 +2246,7 @@ C-----------------------------------------------------------------------
 
       CALL COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  PCNLeaf)                     !Output
 

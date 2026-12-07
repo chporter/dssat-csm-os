@@ -103,7 +103,7 @@ C  Calls:     None
      &  WTNSR, WTNSRA, WTNSRO, WTSRO, XSTR
 
       REAL fhpctn!,MOWC,RSPLC
-      REAL ADF_daily, NDF_daily
+      REAL ADF_daily, NDF_daily, LIG_daily, TDN_daily
 
       REAL, DIMENSION(NL) :: ST
 C-------------------------------------------
@@ -201,7 +201,8 @@ C-GH        CALL GETLUN('OUTSTOR', NOUTSTOR)
      &    '  RL4D  RL5D  RL6D  RL7D  RL8D  RL9D',
      &    '  RL10  CDAD  LDAD  SDAD  QDAD  HERB  FHL%  LF%D'
 !    &    ' DWTCO DWTLO DWTSO CHTCM CPROT  MOWC  RSPLC')
-     &    ' DWTCO DWTLO DWTSO CHTCM   CPROT    FADF    FNDF')
+     &    ' DWTCO DWTLO DWTSO CHTCM',
+     &    '   CPROT    FADF    FNDF    FLIG    FTDN')
 !-----------------------------------------------------------------------
 !         Initialize daily plant nitrogen output file
           INQUIRE (FILE = OUTPN, EXIST = FEXIST)
@@ -307,6 +308,8 @@ C-GH        CALL GETLUN('OUTSTOR', NOUTSTOR)
 
         CALL GET("MHARVEST","ADFday",ADF_daily)
         CALL GET("MHARVEST","NDFday",NDF_daily)
+        CALL GET("MHARVEST","TDNday",TDN_daily)
+        CALL GET("MHARVEST","LIGday",LIG_daily)
 
         IF (FMOPT == 'A' .OR. FMOPT == ' ') THEN   ! VSH
         WRITE (NOUTDG,310)YEAR, DOY, DAS, DAP,VSTAGE,RSTAGE,XLAI,
@@ -321,12 +324,12 @@ C-GH        CALL GETLUN('OUTSTOR', NOUTSTOR)
      &    NINT(WTSRO*10.),NINT(FHWAH*10.),FHLPH,
      &    PELF,NINT(DWTCO*10.),NINT(DWTLO*10.),NINT(DWTSO*10.),
      &    NINT(CANHT*100.),fhpctn*6.25,
-     &    ADF_daily, NDF_daily   
+     &    ADF_daily, NDF_daily, LIG_daily, TDN_daily   
 310     FORMAT (1X,I4,1X,I3.3,2(1X,I5),
      &    1X,F5.1,1X,I5,1X,F5.2,3(1X,I5),2(1X,F5.2),4(1X,I5),
      &    1X,F6.1,1X,F5.3,2(1X,I5),4(1X,F5.3),3(1X,F5.2),
      &    2(1X,I5),1X,F5.1,2(1X,F5.2),1X,F5.1,11(1X,F5.2),
-     &    4(I6),1x,I5,2(1X,F5.1),3(I6),I6,3F8.2)
+     &    4(I6),1x,I5,2(1X,F5.1),3(I6),I6,5F8.2)
         END IF   ! VSH
         
 !     VSH CSV output corresponding to PlantGro.OUT

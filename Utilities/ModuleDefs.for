@@ -512,8 +512,10 @@ C             CHP Added TRTNUM to CONTROL variable.
 !       Could potentially add more in-season harvest variables as needed.
         INTEGER ISH_date
         REAL ISH_wt
-        REAL ADF, NDF  !forage harvest quality indices
-        REAL ADFday, NDFday  !forage quality indices (daily, not harv)
+!       forage harvest quality indices
+        REAL ADF, NDF, LIG  
+!       forage quality indices (daily, not harvest)
+        REAL ADFday, NDFday, LIGday, TDNday
       END TYPE 
 
 !     Data which can be transferred between modules
@@ -790,8 +792,11 @@ C             CHP Added TRTNUM to CONTROL variable.
         CASE('ISH_wt'); Value = SAVE_data % MHARVEST % ISH_wt
         CASE('ADF')   ; Value = SAVE_data % MHARVEST % ADF
         CASE('NDF')   ; Value = SAVE_data % MHARVEST % NDF
+        CASE('LIG')   ; Value = SAVE_data % MHARVEST % LIG
         CASE('ADFday'); Value = SAVE_data % MHARVEST % ADFday
         CASE('NDFday'); Value = SAVE_data % MHARVEST % NDFday
+        CASE('LIGday'); Value = SAVE_data % MHARVEST % LIGday
+        CASE('TDNday'); Value = SAVE_data % MHARVEST % TDNday
         CASE DEFAULT; ERR = .TRUE.
         END SELECT       
 
@@ -927,8 +932,11 @@ C             CHP Added TRTNUM to CONTROL variable.
         CASE('ISH_wt'); SAVE_data % MHARVEST % ISH_wt = Value
         CASE('ADF')   ; SAVE_data % MHARVEST % ADF = Value
         CASE('NDF')   ; SAVE_data % MHARVEST % NDF = Value
+        CASE('LIG')   ; SAVE_data % MHARVEST % LIG = Value
         CASE('ADFday'); SAVE_data % MHARVEST % ADFday = Value
         CASE('NDFday'); SAVE_data % MHARVEST % NDFday = Value
+        CASE('LIGday'); SAVE_data % MHARVEST % LIGday = Value
+        CASE('TDNday'); SAVE_data % MHARVEST % TDNday = Value
         CASE DEFAULT; ERR = .TRUE.
         END SELECT       
 

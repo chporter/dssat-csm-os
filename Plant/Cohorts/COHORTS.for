@@ -112,7 +112,7 @@ C=======================================================================
 
       SUBROUTINE COHORTS(DYNAMIC, 
      &  DTX, F, FILECC, NGRLF, NGRST,         !Input
-     &  WLDOTN, WSDOTN,                       !Input
+     &  TMAX, WLDOTN, WSDOTN,                 !Input
      &  YRPLT)                                !Input
 !    &  SLA, SLAAD, LAIMX, XLAI,              !Output (eventually)
 !    &  WTLF, WCRLF, WNRLF, WTNLF,            !Output (eventually)
@@ -128,7 +128,7 @@ C=======================================================================
       EXTERNAL WARNING, ERROR
 
       INTEGER, INTENT(IN) :: DYNAMIC
-      REAL, INTENT(IN) :: DTX, F, NGRLF, NGRST, WLDOTN, WSDOTN
+      REAL, INTENT(IN) :: DTX, F, NGRLF, NGRST, TMAX, WLDOTN, WSDOTN
       INTEGER, INTENT(IN) :: YRPLT
       CHARACTER*92, INTENT(IN) :: FILECC
 
@@ -138,8 +138,8 @@ C=======================================================================
       REAL STMWT, WCRST, WNRST, WTNST
 
       REAL WLDOT_calc, WSDOT_calc
-      REAL ADF_daily, NDF_daily
-      REAL TOTWT, C_OFF_LF, C_OFF_ST
+      REAL ADF_daily, NDF_daily, LIG_daily, TDN_daily
+      REAL C_OFF_LF, C_OFF_ST
 
 !     temp chp
       REAL LFWT_MAX, LFWT_MIN
@@ -615,9 +615,12 @@ C=======================================================================
 
 !     Composition of cohorts for perennial forage model
       IF (MODEL(1:5) == 'PRFRM') THEN
-        CALL CohortComp(DTX, ADF_daily, NDF_daily)
+        CALL CohortComp(DTX, TMAX,                    !Input
+     &    ADF_daily, NDF_daily, LIG_daily, TDN_daily) !Output
         CALL PUT("MHARVEST","ADFday",ADF_daily)
         CALL PUT("MHARVEST","NDFday",NDF_daily)
+        CALL PUT("MHARVEST","TDNday",TDN_daily)
+        CALL PUT("MHARVEST","LIGday",LIG_daily)
       ENDIF
 
 !***********************************************************************

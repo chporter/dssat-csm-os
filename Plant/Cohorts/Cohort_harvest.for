@@ -33,13 +33,14 @@
 
       INTEGER I
       REAL WTLF, STMWT
-      REAL ADF_harvest, NDF_harvest, ADFmass, NDFmass
+      REAL ADF_harvest, NDF_harvest, LIG_harvest
+      REAL ADFmass, NDFmass, LIGmass
       REAL, DIMENSION(1:LCMax) :: ADF_Lf_c, NDF_Lf_c
       REAL, DIMENSION(1:LCMax) :: ADF_St_c, NDF_St_c
-      REAL TotHarvested, FHTOT
+      REAL TotHarvested, FHTOT, TotalRemoved
 
-!     temp chp
-      REAL RHOL_calc, RHOS_calc
+!!     temp chp
+!      REAL RHOL_calc, RHOS_calc
 
 !-----------------------------------------------------------------------
       TotHarvested = 0.0
@@ -154,6 +155,7 @@
      &          LeafLigFrac(I)
               ADFmass = ADFmass + ADF_Lf_c(I) * FHLEAF_c(I) 
               NDFmass = NDFmass + NDF_Lf_c(I) * FHLEAF_c(I) 
+              LIGmass = LIGmass + LeafLigFrac(I) * FHLEAF_c(I)
             ENDIF
 
             IF (FHSTEM_c(I) > 0.0) THEN
@@ -162,6 +164,7 @@
      &          StemLigFrac(I)
               ADFmass = ADFmass + ADF_St_c(I) * FHSTEM_c(I)
               NDFmass = NDFmass + NDF_St_c(I) * FHSTEM_c(I)
+              LIGmass = LIGmass + StemLigFrac(I) * FHSTEM_c(I)
             ENDIF
 
             TotHarvested = TotHarvested + FHLEAF_c(I) + FHSTEM_c(I)
@@ -170,10 +173,12 @@
 !         Divide thru by total mass to get weighted average and convert to %
           ADF_harvest = ADFmass / TotHarvested * 100.
           NDF_harvest = NDFmass / TotHarvested * 100.
+          LIG_harvest = LIGmass / TotHarvested * 100.
         ELSE
 !         Quality parameters not available
           ADF_harvest = -99.
           NDF_harvest = -99.
+          LIG_harvest = -99.
         ENDIF
 
 !       Cohort harvest values may have been adjusted, recalculate totals
@@ -183,10 +188,12 @@
       ELSE
         ADF_harvest = -99.
         NDF_harvest = -99.
+        LIG_harvest = -99.
       ENDIF
 
       CALL PUT('MHARVEST','ADF', ADF_harvest)
       CALL PUT('MHARVEST','NDF', NDF_harvest)
+      CALL PUT('MHARVEST','LIG', LIG_harvest)
 
 !-----------------------------------------------------------------------
       RETURN

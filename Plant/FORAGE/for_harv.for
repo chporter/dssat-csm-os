@@ -128,6 +128,7 @@ C-----------------------------------------------------------------------
         MOWTODAY = .FALSE.
         MOWED = .FALSE. !set to TRUE after the first mow
         FILEX = CONTROL % FILEX
+        CUTNO = 0
 
         CALL PUT('MHARVEST','ISH_date',-99)
         CALL PUT('MHARVEST','ISH_wt',  -99.)
@@ -766,16 +767,17 @@ C-----------------------------------------------------------------------
      &   RSPLC
 
       character(len=10),parameter :: fhout='FORAGE.OUT'
-      INTEGER fhlun, ERR, trtno, RUN, YEAR, DOY, DYNAMIC, YRDOY
+      INTEGER fhlun, ERR, trtno, RUN, YEAR, DOY, DYNAMIC, YRDOY, DAS
       LOGICAL FEXIST
       CHARACTER*12 FILEX
       CHARACTER*2  CROP
 
-      REAL ADF, NDF
+      REAL ADF, NDF, LIG
       REAL CP, TDN, RFQ, RFV
 
       DYNAMIC = CONTROL % DYNAMIC
       YRDOY   = CONTROL % YRDOY
+      DAS     = CONTROL % DAS
 
 !***********************************************************************
 !***********************************************************************
@@ -800,10 +802,10 @@ C-----------------------------------------------------------------------
           WRITE(fhlun,'("*Forage Model Harvest Output")')
           CALL HEADER(SEASINIT, fhlun, CONTROL % RUN)
           WRITE(fhlun,'(a)')
-     &     '@RUN FILEX    CR TRNO FHNO YEAR DOY'//
+     &     '@RUN FILEX    CR TRNO FHNO YEAR DOY    DAS'//
      &     ' RCWAH RLWAH RSWAH RSRWH RRTWH RLAIH'//
      &     ' FHWAH FHNAH FHN%H FHC%H FHLGH FHL%H'//
-     &     '  MOWC RSPLC   ADF   NDF   TDN   RFQ   RFV'
+     &     '  MOWC RSPLC   ADF   NDF   TDN   LIG   RFQ   RFV'
         ENDIF
 
 !***********************************************************************
@@ -815,6 +817,7 @@ C-----------------------------------------------------------------------
 !       Get quality of harvest calculated in Cohorts module
         CALL GET('MHARVEST','ADF', ADF)
         CALL GET('MHARVEST','NDF', NDF)
+        CALL GET('MHARVEST','LIG', LIG)
 
 !       Forage quality terms
 !       ADF = Acid detergent fiber
@@ -837,14 +840,14 @@ C-----------------------------------------------------------------------
 
         call yr_doy(yrdoy,year,doy)
         WRITE(fhlun,1000)
-     &       run,FILEX(1:8),crop,trtno,CUTNO,year,doy,
+     &       run,FILEX(1:8),crop,trtno,CUTNO,year,doy,das,
      &       Nint(topwt*10.),Nint(wtlf*10.),Nint(stmwt*10.),
      &       Nint(strwt*10.),Nint(rtwt*10.),xlai,
      &       Nint(fhtot*10.),Nint(fhtotn*10.),
      &       fhpctn,fhpcho,fhplig,fhpctlf,
-     &       MOWC,RSPLC, ADF, NDF, TDN, RFQ, RFV
- 1000   FORMAT(i4,x,a8,a3,2(i5),i5,i4,
-     &        5(i6),f6.2,2(i6),3(f6.2),f6.1,x,f5.0,6F6.1)
+     &       MOWC,RSPLC, ADF, NDF, TDN, LIG, RFQ, RFV
+ 1000   FORMAT(i4,x,a8,a3,2(i5),i5,i4,I7,
+     &        5(i6),f6.2,2(i6),3(f6.2),f6.1,x,f5.0,7F6.1)
 
 !***********************************************************************
 !***********************************************************************

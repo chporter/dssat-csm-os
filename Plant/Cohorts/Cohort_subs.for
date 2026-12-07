@@ -3,18 +3,20 @@
 !       of leaf and stem cohorts
 !     Currently used only for PRFRM model
 !=======================================================================
-      SUBROUTINE CohortComp(DTX, ADF_daily, NDF_daily)
+      SUBROUTINE CohortComp(DTX, TMAX,                !Input
+     &  ADF_daily, NDF_daily, LIG_daily, TDN_daily)   !Output
 
       USE COHORTS_MOD
       USE IPCOHO_MOD
       IMPLICIT NONE
       SAVE
+      EXTERNAL TABEX
 
-      REAL, INTENT(IN) :: DTX
-      REAL, INTENT(OUT) :: ADF_daily, NDF_daily
+      REAL, INTENT(IN) :: DTX, TMAX
+      REAL, INTENT(OUT) :: ADF_daily, NDF_daily, LIG_daily, TDN_daily
 
       INTEGER I
-      REAL ADFmass, NDFmass, TotalMass
+      REAL ADFmass, NDFmass, TotalMass, LigMass, TABEX, TEMHEM
       REAL, DIMENSION(1:LCMax) :: ADF_Lf_c, NDF_Lf_c
       REAL, DIMENSION(1:LCMax) :: ADF_St_c, NDF_St_c
 
@@ -29,6 +31,7 @@
 !-----------------------------------------------------------------------
       ADFmass = 0.0
       NDFmass = 0.0
+      LigMass = 0.0
 
       DO I = 1, NLC
         IF (LFDM(I) > 0.0) THEN     
@@ -97,6 +100,7 @@
 
         ADFmass = ADFmass + ADF_Lf_c(I) * LFDM(I) 
         NDFmass = NDFmass + NDF_Lf_c(I) * LFDM(I) 
+        LigMass = LigMass + LeafLigFrac(I) * LFDM(I) 
 
         ADF_St_c(I) = StemCellFrac(I) + StemLigFrac(I)
         NDF_St_c(I) = StemCellFrac(I) + StemHemiFrac(I) + 
@@ -104,6 +108,7 @@
 
         ADFmass = ADFmass + ADF_St_c(I) * STDM(I)
         NDFmass = NDFmass + NDF_St_c(I) * STDM(I)
+        LigMass = LigMass + StemLigFrac(I) * STDM(I) 
 
 !       temp chp
 !       Print cohort composition over time for selected cohorts.
@@ -150,9 +155,13 @@
       IF (TotalMass > 0.0) THEN
         ADF_daily = ADFmass / TotalMass * 100.
         NDF_daily = NDFmass / TotalMass * 100.
+        LIG_daily = LigMass / TotalMass * 100.
+        TDN_daily = 88.9 - (0.779 * ADF_daily)
       ELSE
         ADF_daily = 0.
         NDF_daily = 0.
+        LIG_daily = 0.
+        TDN_daily = 0.
       ENDIF
 
 !-----------------------------------------------------------------------
