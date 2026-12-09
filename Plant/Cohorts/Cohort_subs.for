@@ -38,8 +38,13 @@
           IF (I ==  NLC) THEN
 !           Initialize composition in newest cohort from species parameters
             LeafCellFrac(I) = CELLFI
-            LeafHemiFrac(I) = HCLLFI
+!           LeafHemiFrac(I) = HCLLFI
             LeafLigFrac (I) = LIGLFI
+
+!           Relative temperature effect on hemicellulose content
+            TEMHEM = TABEX(YLHEMTEM,XLHEMTEM,TMAX,6)
+            LeafHemiFrac(I) = HCLLFI * TEMHEM
+
           ELSE
 !           Adjust leaf composition based on slope and cohort age
             LeafCellFrac(I) = LeafCellFrac(I) + CELLFS * DTX
@@ -50,11 +55,7 @@
             LeafLigFrac (I) = MIN(LeafLigFrac (I), LIGLFX)
             LeafLigFrac (I) = MAX(LeafLigFrac (I), LIGLFN)
 
-
-!           Relative temperature effect on hemicellulose content
-            TEMHEM = TABEX(YHEMTEM,XHEMTEM,TMAX,6)
-
-            LeafHemiFrac(I) = LeafHemiFrac(I) + HCLLFS * DTX * TEMHEM
+            LeafHemiFrac(I) = LeafHemiFrac(I) + HCLLFS * DTX
             LeafHemiFrac(I) = MIN(LeafHemiFrac(I), HCLLFX)
             LeafHemiFrac(I) = MAX(LeafHemiFrac(I), HCLLFN)
           ENDIF
@@ -69,20 +70,25 @@
           IF (I ==  NLC) THEN
 !           Initialize composition in newest cohort from species parameters
             StemCellFrac(I) = CELSTI
-            StemHemiFrac(I) = HCLSTI
+!           StemHemiFrac(I) = HCLSTI
             StemLigFrac (I) = LIGSTI
+
+!           Relative temperature effect on initial leaf hemicellulose content
+            TEMHEM = TABEX(YSHEMTEM,XSHEMTEM,TMAX,6)
+            StemHemiFrac(I) = HCLSTI * TEMHEM
+
           ELSE
 !           Adjust stem composition based on slope and cohort age
             StemCellFrac(I) = StemCellFrac(I) + CELSTS * DTX
-            StemHemiFrac(I) = StemHemiFrac(I) + HCLSTS * DTX
-            StemLigFrac (I) = StemLigFrac (I) + LIGSTS * DTX
-
             StemCellFrac(I) = MIN(StemCellFrac(I), CELSTX)
-            StemHemiFrac(I) = MIN(StemHemiFrac(I), HCLSTX)
-            StemLigFrac (I) = MIN(StemLigFrac (I), LIGSTX)
-
             StemCellFrac(I) = MAX(StemCellFrac(I), CELSTN)
+
+            StemHemiFrac(I) = StemHemiFrac(I) + HCLSTS * DTX
+            StemHemiFrac(I) = MIN(StemHemiFrac(I), HCLSTX)
             StemHemiFrac(I) = MAX(StemHemiFrac(I), HCLSTN)
+
+            StemLigFrac (I) = StemLigFrac (I) + LIGSTS * DTX
+            StemLigFrac (I) = MIN(StemLigFrac (I), LIGSTX)
             StemLigFrac (I) = MAX(StemLigFrac (I), LIGSTN)
           ENDIF
 

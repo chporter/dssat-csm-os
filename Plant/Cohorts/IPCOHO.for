@@ -19,8 +19,10 @@
      &     CELLFX, HCLLFX, LIGLFX,   !maximum leaf
      &     CELSTX, HCLSTX, LIGSTX    !maximum stem
       REAL, DIMENSION(6) ::
-     &     XHEMTEM, !Temperature array
-     &     YHEMTEM  !Relative effect on cohort initial hemicellulose
+     &     XLHEMTEM, !Temperature array
+     &     YLHEMTEM, !Rel effect on leaf cohort initial hemicellulose
+     &     XSHEMTEM, !Temperature array
+     &     YSHEMTEM  !Rel effect on stem cohort initial hemicellulose
 
       CONTAINS
 
@@ -45,7 +47,8 @@
 !     &  CELSTI, HCLSTI, LIGSTI,   !initial stem
 !     &  CELLFS, HCLLFS, LIGLFS,   !slope leaf
 !     &  CELSTS, HCLSTS, LIGSTS    !slope stem
-!     &  XHEMTEM, YHEMTEM          !temperature effect on hemicellulose
+!     &  XLHEMTEM, YLHEMTEM        !temp effect on leaf hemicellulose
+!     &  XSHEMTEM, YSHEMTEM        !temp effect on stem hemicellulose
 
 !-----------------------------------------------------------------------
       IMPLICIT NONE
@@ -126,11 +129,20 @@
 !         Temperature effect on new cohort hemicellulose content
           CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
 !         Temperature array
-          READ(C80,'(6F6.0)',IOSTAT=ERR) XHEMTEM
+          READ(C80,'(6F6.0)',IOSTAT=ERR) XLHEMTEM
           IF (ERR .NE. 0) CalcQual = .FALSE.
           CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
-!         Relative effect
-          READ(C80,'(6F6.0)',IOSTAT=ERR) YHEMTEM
+!         Relative effect on leaf
+          READ(C80,'(6F6.0)',IOSTAT=ERR) YLHEMTEM
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Temperature array
+          READ(C80,'(6F6.0)',IOSTAT=ERR) XSHEMTEM
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Relative effect on stem
+          READ(C80,'(6F6.0)',IOSTAT=ERR) YSHEMTEM
           IF (ERR .NE. 0) CalcQual = .FALSE.
 
           IF (.NOT. CalcQual) THEN
