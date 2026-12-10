@@ -26,6 +26,12 @@
 !     Indicates that quality parameters are available
       LOGICAL CalcQual
 
+      REAL, DIMENSION(6) ::
+     &     XLHEMTEM, !Temperature array
+     &     YLHEMTEM, !Rel effect on leaf cohort initial hemicellulose
+     &     XSHEMTEM, !Temperature array
+     &     YSHEMTEM  !Rel effect on stem cohort initial hemicellulose
+
       CONTAINS
 
 !=======================================================================
@@ -153,6 +159,25 @@
           READ(C80,'(6F6.0)',IOSTAT=ERR) CELLFN, HCLLFN, LIGLFN, 
 !         Minimum stem cellulose, hemicellulose, lignin (fraction)
      &                                   CELSTN, HCLSTN, LIGSTN
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+
+!         Temperature effect on new cohort hemicellulose content
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Temperature array
+          READ(C80,'(6F6.0)',IOSTAT=ERR) XLHEMTEM
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Relative effect on leaf
+          READ(C80,'(6F6.0)',IOSTAT=ERR) YLHEMTEM
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Temperature array
+          READ(C80,'(6F6.0)',IOSTAT=ERR) XSHEMTEM
+          IF (ERR .NE. 0) CalcQual = .FALSE.
+          CALL IGNORE(LUNCRP, LNUM, ISECT, C80)
+!         Relative effect on stem
+          READ(C80,'(6F6.0)',IOSTAT=ERR) YSHEMTEM
           IF (ERR .NE. 0) CalcQual = .FALSE.
 
           IF (.NOT. CalcQual) THEN

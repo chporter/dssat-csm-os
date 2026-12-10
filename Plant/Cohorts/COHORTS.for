@@ -65,7 +65,6 @@
 
      &  STCAD,        !Stem non-struc CH2O stored  (g[CH2O]/m2) = CADST
      &  STNAD,        !Stem non-struc N stored today (g[N]]/m2) = NADST
-        
 
 !       calculated in for_senmob
      &  LFCMINE_c,    !Max potential CH2O mining today
@@ -113,7 +112,7 @@ C=======================================================================
 
       SUBROUTINE COHORTS(DYNAMIC, 
      &  CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &  NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &  NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &  WSDOTN, WSIDOT, YRPLT,                            !Input
      &  LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &  WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
@@ -124,13 +123,13 @@ C=======================================================================
       IMPLICIT NONE
       SAVE
       EXTERNAL YR_DOY, GETLUN, HEADER, TIMDIF, OPCOHORTS
-      EXTERNAL LossAdjust, NOFF, COFF, CohortComp
+      EXTERNAL LossAdjust, NOFF, COFF, CohortComp, PestCohorts
       EXTERNAL WARNING, ERROR
 
       INTEGER, INTENT(IN) :: DYNAMIC
-      REAL, INTENT(IN) :: CADLF, CADST, DTX, F, FRLF, FRSTM, 
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WSDOTN,
-     &    WLIDOT, WSIDOT
+      REAL, INTENT(IN) :: DTX, F, NGRLF, NGRST, TMAX, WLDOTN, WSDOTN
+      REAL, INTENT(IN) :: CADLF, CADST, FRLF, FRSTM, 
+     &    NADLF, NADST, WLIDOT, WSIDOT
       INTEGER, INTENT(IN) :: YRPLT
       CHARACTER*92, INTENT(IN) :: FILECC
 
@@ -139,7 +138,6 @@ C=======================================================================
       REAL, INTENT(OUT) :: STMWT, WCRST, WNRST, WTNST
 
       REAL AREALF, WLDOT_calc, WSDOT_calc
-      REAL ADF_daily, NDF_daily
       REAL TOTWT, C_OFF_LF, C_OFF_ST
 
 !     temp chp
@@ -178,6 +176,8 @@ C=======================================================================
 
       REAL WLDOT_cohort
       REAL WSDOT_cohort
+
+      LOGICAL EmergenceDay
 
 !!     Variables read from species file:
 !      REAL ALPHL, ALPHS, PROLFF, PROLFI, PROSTF, PROSTI
@@ -282,16 +282,7 @@ C=======================================================================
       FHLEAF_c = 0.0   ; FHSTEM_c  = 0.0
       WLDOT_cohort = 0.0;WSDOT_cohort = 0.0
 
-      IF (CalcQual) THEN
-        ADF_daily = 0.0
-        NDF_daily = 0.0
-      ELSE
-        ADF_daily = -99.
-        NDF_daily = -99.
-      ENDIF
-
-      CALL PUT("MHARVEST","ADFday",ADF_daily)
-      CALL PUT("MHARVEST","NDFday",NDF_daily)
+      CALL CohortComp(DYNAMIC, DTX, TMAX)     !Input
 
       CALL OpCohorts(DYNAMIC, YRPLT,          !Input
      &  C_OFF_LF, C_OFF_ST,
@@ -311,6 +302,8 @@ C=======================================================================
 !-----------------------------------------------------------------------
 !     Initialize first cohort upon emergence
 !-------------------------------------
+      EmergenceDay =  .TRUE.
+
 !     Cohorts
       NLC = 1                             !Number of cohorts
       CohortAge(1) = DTX                  !age (ptd)
@@ -399,11 +392,30 @@ C=======================================================================
         SLAAD  = 0.0
       ENDIF
 
+!     Composition of cohorts for perennial forage model, only if 
+!       quality parameters were successfully read from species file.
+      IF (CalcQual) THEN
+        CALL CohortComp(DYNAMIC, DTX, TMAX)       !Input
+      ENDIF
+
+!     temp chp
+      write(34343,'("EMG",2I5,500F8.4)') 
+     &  DAS, NLC, DTX, (CohortAge(I),I=1,NLC)
+      write(34344,'("EMG",2I5,500I8)')
+     &  DAS, NLC, DTX, (CohortAgeDays(I),I=1,NLC)
+
 !***********************************************************************
 !***********************************************************************
 !     DAILY RATE/INTEGRATION
 !***********************************************************************
       ELSEIF (DYNAMIC .EQ. INTEGR) THEN
+!-----------------------------------------------------------------------
+!     Don't run the processes on newly emerged tissue
+      IF (EmergenceDay) THEN
+        EmergenceDay = .FALSE.
+        RETURN
+      ENDIF
+
 !-----------------------------------------------------------------------
 !     Handle new reserves for leaf and stem cohorts. 
 !     CHP - could make this non-linear 
@@ -694,20 +706,41 @@ C=======================================================================
       ENDIF
 
 !-----------------------------------------------------------------------
-!     Increment age, calculate concentrations
-      IF (NLC > 1) THEN
-!       Already done for first cohort at emergence
-        DO I = 1, NLC
-          CohortAge(I) = CohortAge(I) + DTX  !cohort age in p-t-d
-          CohortAgeDays(I) = CohortAgeDays(I) + 1
-        ENDDO
-      ENDIF
+      DO I = 1, NLC
+        CohortAge(I) = CohortAge(I) + DTX  !cohort age in p-t-d
+        CohortAgeDays(I) = CohortAgeDays(I) + 1
 
-!     Composition of cohorts for perennial forage model
-      IF (MODEL(1:5) == 'PRFRM') THEN
-        CALL CohortComp(DTX, ADF_daily, NDF_daily)
-        CALL PUT("MHARVEST","ADFday",ADF_daily)
-        CALL PUT("MHARVEST","NDFday",NDF_daily)
+        LeafNTot(I) = LFNSN(I) + LFSN(I)
+        IF (LFDM(I) > 0.0) THEN
+          PCNLeaf(I) = LeafNTot(I) / LFDM(I) * 100.  ! % N 
+          RHOL_c(I) = LFNSC(I) / LFDM(I)
+        ELSE
+          PCNLeaf(I) = 0.0
+          RHOL_c(I) = 0.0
+        ENDIF
+
+        StemNTot(I) = STNSN(I) + STSN(I)
+        IF (STDM(I) > 0.0) THEN
+          PCNStem(I) = StemNTot(I) / STDM(I) * 100.  ! % N 
+          RHOS_c(I) = STNSC(I) / STDM(I)
+        ELSE
+          PCNStem(I) = 0.0
+          RHOS_c(I) = 0.0
+        ENDIF
+      ENDDO
+
+!     temp chp
+      if (nlc < 100) then
+        write(34343,'("INT",2I5,500F8.4)') 
+     &    DAS, NLC, DTX, (CohortAge(I),I=1,NLC)
+        write(34344,'("INT",2I5,500I8)')
+     &    DAS, NLC, DTX, (CohortAgeDays(I),I=1,NLC)
+      endif
+
+!     Composition of cohorts for perennial forage model, only if 
+!       quality parameters were successfully read from species file.
+      IF (CalcQual) THEN
+        CALL CohortComp(DYNAMIC, DTX, TMAX)       !Input
       ENDIF
 
 !     These were done in OpCohorts, but we need them for export in the

@@ -131,7 +131,7 @@ C=======================================================================
       REAL SLCADDOT, SRCADDOT, SSRCADDOT, SSCADDOT
       REAL SLNADDOT, SRNADDOT, SSRNADDOT, SSNADDOT 
       REAL SRDOT, SLAAD, SLNDOT, SSDOT, SSNDOT
-      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMIN, TURFAC
+      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMAX, TMIN, TURFAC
       REAL TAVG, TURADD, TRNH4U, TRNO3U, TRNU, TNLEAK
       REAL TRWUP, TTFIX, TOPWT, TOTWT
       REAL VSTAGE
@@ -358,6 +358,7 @@ C TF/DP 2022-01-31 Simple version AutoMOW
       TDAY   = WEATHER % TDAY  
       TGRO   = WEATHER % TGRO  
       TGROAV = WEATHER % TGROAV
+      TMAX   = WEATHER % TMAX  
       TMIN   = WEATHER % TMIN  
 
 ! Disable P stress
@@ -686,7 +687,7 @@ C-----------------------------------------------------------------------
 
       CALL COHORTS(DYNAMIC,
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
@@ -1125,7 +1126,7 @@ C-----------------------------------------------------------------------
 
       CALL COHORTS(DYNAMIC, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
@@ -1481,18 +1482,16 @@ C-----------------------------------------------------------------------
 
 !-----------------------------------------------------------------------     
 C-GH
-      WLDOTN=WTLF
-      NGRLF=WTNLF
-      WSDOTN=STMWT
-      NGRST=WTNST
+      WLDOTN = WTLF
+      NGRLF  = WTNLF
+      WSDOTN = STMWT
+      NGRST  = WTNST
 !       write (*,*) yrdoy,WTLF,WTNLF,XLAI,WNRLF,WCRLF,NMINEP
 
       CALL COHORTS(EMERG, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-!    &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
-     &    NADLF, NADST, WTNLF, WTNST, WTLF,   WLIDOT,       !Input
-!    &    WSDOTN,  WSIDOT, YRPLT,                           !Input
-     &    STMWT,   WSIDOT, YRPLT,                           !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
 
@@ -2119,7 +2118,7 @@ C     CALL COHORT MODEL
 C----------------------------------
       CALL COHORTS(DYNAMIC, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
@@ -2252,7 +2251,7 @@ C-----------------------------------------------------------------------
 
       CALL COHORTS(DYNAMIC, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output

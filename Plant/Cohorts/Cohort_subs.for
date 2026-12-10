@@ -3,53 +3,84 @@
 !       of leaf and stem cohorts
 !     Currently used only for PRFRM model
 !=======================================================================
-      SUBROUTINE CohortComp(DTX, ADF_daily, NDF_daily)
+      SUBROUTINE CohortComp(DYNAMIC, DTX, TMAX)       !Input
+!    &  ADF_daily, NDF_daily, LIG_daily, TDN_daily)   !Output
 
+      USE ModuleData
       USE COHORTS_MOD
       USE IPCOHO_MOD
       IMPLICIT NONE
       SAVE
+      EXTERNAL TABEX
 
-      REAL, INTENT(IN) :: DTX
-      REAL, INTENT(OUT) :: ADF_daily, NDF_daily
+      INTEGER, INTENT(IN) :: DYNAMIC
+      REAL, INTENT(IN) :: DTX, TMAX
+!     REAL, INTENT(OUT) :: ADF_daily, NDF_daily, LIG_daily, TDN_daily
+      REAL ADF_daily, NDF_daily, LIG_daily, TDN_daily
 
       INTEGER I
-      REAL ADFmass, NDFmass, TotalMass
+      REAL ADFmass, NDFmass, TotalMass, LigMass, TABEX, TEMHEM
       REAL, DIMENSION(1:LCMax) :: ADF_Lf_c, NDF_Lf_c
       REAL, DIMENSION(1:LCMax) :: ADF_St_c, NDF_St_c
 
+!***********************************************************************
+!***********************************************************************
+!     Seasonal initialization - run once per season
+!***********************************************************************
+      IF (DYNAMIC .EQ. SEASINIT) THEN
 !-----------------------------------------------------------------------
-!     If species parameters are not available, skip quality calcs
-      IF (.NOT. CalcQual) THEN
         ADF_daily = -99.
         NDF_daily = -99.
+        LIG_daily = -99.
+        TDN_daily = -99
+
+        CALL PUT("MHARVEST","ADFday",ADF_daily)
+        CALL PUT("MHARVEST","NDFday",NDF_daily)
+        CALL PUT("MHARVEST","TDNday",TDN_daily)
+        CALL PUT("MHARVEST","LIGday",LIG_daily)
         RETURN
       ENDIF
 
+!***********************************************************************
+!***********************************************************************
+!     Emergence or integration, calculate quality
+!***********************************************************************
+!     IF (DYNAMIC .EQ. EMERG .OR.DYNAMIC .EQ. INTEGR) THEN
 !-----------------------------------------------------------------------
+      ADF_daily = 0.0
+      NDF_daily = 0.0
+      LIG_daily = 0.0
+      TDN_daily = 0.0
+
       ADFmass = 0.0
       NDFmass = 0.0
-
+      LigMass = 0.0
+      
       DO I = 1, NLC
         IF (LFDM(I) > 0.0) THEN     
           IF (I ==  NLC) THEN
 !           Initialize composition in newest cohort from species parameters
             LeafCellFrac(I) = CELLFI
-            LeafHemiFrac(I) = HCLLFI
+!           LeafHemiFrac(I) = HCLLFI
             LeafLigFrac (I) = LIGLFI
+
+!           Relative temperature effect on hemicellulose content
+            TEMHEM = TABEX(YLHEMTEM,XLHEMTEM,TMAX,6)
+            LeafHemiFrac(I) = HCLLFI * TEMHEM
+
           ELSE
 !           Adjust leaf composition based on slope and cohort age
             LeafCellFrac(I) = LeafCellFrac(I) + CELLFS * DTX
-            LeafHemiFrac(I) = LeafHemiFrac(I) + HCLLFS * DTX
-            LeafLigFrac (I) = LeafLigFrac(I)  + LIGLFS * DTX
-
             LeafCellFrac(I) = MIN(LeafCellFrac(I), CELLFX)
-            LeafHemiFrac(I) = MIN(LeafHemiFrac(I), HCLLFX)
-            LeafLigFrac (I) = MIN(LeafLigFrac (I), LIGLFX)
-
             LeafCellFrac(I) = MAX(LeafCellFrac(I), CELLFN)
-            LeafHemiFrac(I) = MAX(LeafHemiFrac(I), HCLLFN)
+
+            LeafLigFrac (I) = LeafLigFrac(I)  + LIGLFS * DTX
+            LeafLigFrac (I) = MIN(LeafLigFrac (I), LIGLFX)
             LeafLigFrac (I) = MAX(LeafLigFrac (I), LIGLFN)
+
+            LeafHemiFrac(I) = LeafHemiFrac(I) + HCLLFS * DTX
+            LeafHemiFrac(I) = MIN(LeafHemiFrac(I), HCLLFX)
+            LeafHemiFrac(I) = MAX(LeafHemiFrac(I), HCLLFN)
           ENDIF
 
         ELSE
@@ -62,20 +93,25 @@
           IF (I ==  NLC) THEN
 !           Initialize composition in newest cohort from species parameters
             StemCellFrac(I) = CELSTI
-            StemHemiFrac(I) = HCLSTI
+!           StemHemiFrac(I) = HCLSTI
             StemLigFrac (I) = LIGSTI
+
+!           Relative temperature effect on initial leaf hemicellulose content
+            TEMHEM = TABEX(YSHEMTEM,XSHEMTEM,TMAX,6)
+            StemHemiFrac(I) = HCLSTI * TEMHEM
+
           ELSE
 !           Adjust stem composition based on slope and cohort age
             StemCellFrac(I) = StemCellFrac(I) + CELSTS * DTX
-            StemHemiFrac(I) = StemHemiFrac(I) + HCLSTS * DTX
-            StemLigFrac (I) = StemLigFrac (I) + LIGSTS * DTX
-
             StemCellFrac(I) = MIN(StemCellFrac(I), CELSTX)
-            StemHemiFrac(I) = MIN(StemHemiFrac(I), HCLSTX)
-            StemLigFrac (I) = MIN(StemLigFrac (I), LIGSTX)
-
             StemCellFrac(I) = MAX(StemCellFrac(I), CELSTN)
+
+            StemHemiFrac(I) = StemHemiFrac(I) + HCLSTS * DTX
+            StemHemiFrac(I) = MIN(StemHemiFrac(I), HCLSTX)
             StemHemiFrac(I) = MAX(StemHemiFrac(I), HCLSTN)
+
+            StemLigFrac (I) = StemLigFrac (I) + LIGSTS * DTX
+            StemLigFrac (I) = MIN(StemLigFrac (I), LIGSTX)
             StemLigFrac (I) = MAX(StemLigFrac (I), LIGSTN)
           ENDIF
 
@@ -86,13 +122,14 @@
         ENDIF
 
 !       Calculate quality of leaf and stem for each cohort
-!       ADF and NDF are in fraction here
+!       ADF and NDF are fraction
         ADF_Lf_c(I) = LeafCellFrac(I) + LeafLigFrac(I)
         NDF_Lf_c(I) = LeafCellFrac(I) + LeafHemiFrac(I) + 
      &    LeafLigFrac(I)
 
         ADFmass = ADFmass + ADF_Lf_c(I) * LFDM(I) 
         NDFmass = NDFmass + NDF_Lf_c(I) * LFDM(I) 
+        LigMass = LigMass + LeafLigFrac(I) * LFDM(I) 
 
         ADF_St_c(I) = StemCellFrac(I) + StemLigFrac(I)
         NDF_St_c(I) = StemCellFrac(I) + StemHemiFrac(I) + 
@@ -100,6 +137,7 @@
 
         ADFmass = ADFmass + ADF_St_c(I) * STDM(I)
         NDFmass = NDFmass + NDF_St_c(I) * STDM(I)
+        LigMass = LigMass + StemLigFrac(I) * STDM(I) 
 
 !       temp chp
 !       Print cohort composition over time for selected cohorts.
@@ -146,10 +184,19 @@
       IF (TotalMass > 0.0) THEN
         ADF_daily = ADFmass / TotalMass * 100.
         NDF_daily = NDFmass / TotalMass * 100.
+        LIG_daily = LigMass / TotalMass * 100.
+        TDN_daily = 88.9 - (0.779 * ADF_daily)
       ELSE
         ADF_daily = 0.
         NDF_daily = 0.
+        LIG_daily = 0.
+        TDN_daily = 0.
       ENDIF
+
+      CALL PUT("MHARVEST","ADFday",ADF_daily)
+      CALL PUT("MHARVEST","NDFday",NDF_daily)
+      CALL PUT("MHARVEST","TDNday",TDN_daily)
+      CALL PUT("MHARVEST","LIGday",LIG_daily)
 
 !-----------------------------------------------------------------------
       RETURN

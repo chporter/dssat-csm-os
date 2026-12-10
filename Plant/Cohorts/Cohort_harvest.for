@@ -35,7 +35,8 @@
 
       INTEGER I
       REAL WTLF, STMWT
-      REAL ADF_harvest, NDF_harvest, ADFmass, NDFmass, LigHarvested
+      REAL ADF_harvest, NDF_harvest, LIG_harvest
+      REAL ADFmass, NDFmass, LIGmass
       REAL, DIMENSION(1:LCMax) :: ADF_Lf_c, NDF_Lf_c
       REAL, DIMENSION(1:LCMax) :: ADF_St_c, NDF_St_c
       REAL, DIMENSION(1:LCMax) :: fhlfn_c, fhstn_c, fhcrlf_c, fhcrst_c
@@ -45,15 +46,14 @@
       TotHarvested = 0.0
       FHLEAF_c = 0.0
       FHSTEM_c = 0.0
-      ADF_harvest = 0.0
-      NDF_harvest = 0.0
       ADFmass = 0.0
       NDFmass = 0.0
+      LIGmass = 0.0
       ADF_Lf_c = 0.0; NDF_Lf_c = 0.0
       ADF_St_c = 0.0; NDF_St_c = 0.0
       ADF_harvest = -99.
       NDF_harvest = -99.
-      LigHarvested = 0.0
+      LIG_harvest = -99.
 
       IF (FHLEAF > 0.0 .OR. FHSTEM > 0.0) THEN
 
@@ -223,6 +223,7 @@
      &          LeafLigFrac(I)
               ADFmass = ADFmass + ADF_Lf_c(I) * FHLEAF_c(I) 
               NDFmass = NDFmass + NDF_Lf_c(I) * FHLEAF_c(I) 
+              LIGmass = LIGmass + LeafLigFrac(I) * FHLEAF_c(I)
             ENDIF
 
             IF (FHSTEM_c(I) > 0.0) THEN
@@ -231,21 +232,18 @@
      &          StemLigFrac(I)
               ADFmass = ADFmass + ADF_St_c(I) * FHSTEM_c(I)
               NDFmass = NDFmass + NDF_St_c(I) * FHSTEM_c(I)
+              LIGmass = LIGmass + StemLigFrac(I) * FHSTEM_c(I)
             ENDIF
 
             TotHarvested = TotHarvested + FHLEAF_c(I) + FHSTEM_c(I)
-            LigHarvested = LigHarvested + LeafLigFrac(I) * FHLEAF_c(I) 
-     &                                  + StemLigFrac(I) * FHSTEM_c(I)
           ENDDO
 
 !         Divide thru by total mass to get weighted average and convert to %
-          ADF_harvest = ADFmass / TotHarvested * 100.
-          NDF_harvest = NDFmass / TotHarvested * 100.
-          fhplig = LigHarvested / TotHarvested * 100.
-        ELSE
-!         Quality parameters not available
-          ADF_harvest = -99.
-          NDF_harvest = -99.
+          IF (TotHarvested > 0.0) THEN
+            ADF_harvest = ADFmass / TotHarvested * 100.
+            NDF_harvest = NDFmass / TotHarvested * 100.
+            LIG_harvest = LIGmass / TotHarvested * 100.
+          ENDIF
         ENDIF
 
 !       Cohort harvest values may have been adjusted, recalculate totals
@@ -256,7 +254,9 @@
 
       CALL PUT('MHARVEST','ADF', ADF_harvest)
       CALL PUT('MHARVEST','NDF', NDF_harvest)
+      CALL PUT('MHARVEST','LIG', LIG_harvest)
 
+      fhplig = LIG_harvest
 !-----------------------------------------------------------------------
       RETURN
       END SUBROUTINE HarvestCohorts

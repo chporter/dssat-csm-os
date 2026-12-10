@@ -133,7 +133,7 @@ C=======================================================================
      &    SLA, SLDOT, STMWT, SWIDOT, SEEDNO, LINTW, LINTP
       REAL SLPF
       REAL SRDOT, SLAAD, SLNDOT, SSDOT, SSNDOT
-      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMIN, TURFAC, TAVG, TURADD,
+      REAL TDAY, TDUMX, TDUMX2, TGROAV, TMIN, TMAX, TURFAC, TAVG,TURADD,
      &    TRNH4U, TRNO3U, TRNU, TNLEAK, TRWUP, TTFIX, TOPWT, TOTWT
       REAL TRLV
       REAL VSTAGE
@@ -235,6 +235,7 @@ C=======================================================================
       TDAY   = WEATHER % TDAY  
       TGRO   = WEATHER % TGRO  
       TGROAV = WEATHER % TGROAV
+      TMAX   = WEATHER % TMAX  
       TMIN   = WEATHER % TMIN  
       OZON7  = WEATHER % OZON7
 
@@ -435,7 +436,7 @@ C-----------------------------------------------------------------------
       
       CALL COHORTS(DYNAMIC, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
@@ -693,7 +694,7 @@ C-----------------------------------------------------------------------
 C-GH Add leaf Cohorts
       CALL COHORTS(DYNAMIC, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
@@ -822,18 +823,17 @@ C-GH Add leaf Cohorts
 !     On day of emergence, initialize:
 !----------------------------------------------------------------------
 !     Call to cohorts for emergence uses different input argurments   !
-!      NGRLF  = WTNLF                                                 !
-!      NGRST  = WTNST                                                 !
-!      WLDOTN = WTLF                                                  !
-!      WSDOTN = STMWT                                                 !
+      NGRLF  = WTNLF                                                 !
+      NGRST  = WTNST                                                 !
+      WLDOTN = WTLF                                                  !
+      WSDOTN = STMWT                                                 !
       CALL COHORTS(EMERG, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-!    &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
-     &    NADLF, NADST, WTNLF, WTNST, WTLF,   WLIDOT,       !Input
-!    &    WSDOTN,  WSIDOT, YRPLT,                           !Input
-     &    STMWT,   WSIDOT, YRPLT,                           !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
+     &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
+
 !----------------------------------------------------------------------
 
 !-----------------------------------------------------------------------
@@ -1328,7 +1328,7 @@ C----------------------------------
 !      write (*,*) yrdoy,WTLF,WTNLF,XLAI,WNRLF,WCRLF,NMINEP
       CALL COHORTS(DYNAMIC, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
@@ -1419,7 +1419,7 @@ C-----------------------------------------------------------------------
 
       CALL COHORTS(DYNAMIC, 
      &    CADLF, CADST, DTX, F, FILECC, FRLF, FRSTM,        !Input
-     &    NADLF, NADST, NGRLF, NGRST, WLDOTN, WLIDOT,       !Input
+     &    NADLF, NADST, NGRLF, NGRST, TMAX, WLDOTN, WLIDOT, !Input
      &    WSDOTN,  WSIDOT, YRPLT,                           !Input
      &    LAIMX, SLA, SLAAD, STMWT, WCRLF, WCRST,           !Output
      &    WNRLF, WNRST, WTLF, WTNLF, WTNST, XLAI)           !Output
