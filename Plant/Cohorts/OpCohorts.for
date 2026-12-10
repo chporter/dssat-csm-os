@@ -23,7 +23,7 @@ C=======================================================================
       USE COHORTS_MOD
       IMPLICIT NONE
       SAVE
-      EXTERNAL YR_DOY, GETLUN, HEADER, TIMDIF, CohortComp
+      EXTERNAL YR_DOY, GETLUN, HEADER, TIMDIF
 
       INTEGER, INTENT(IN) :: DYNAMIC, YRPLT
 

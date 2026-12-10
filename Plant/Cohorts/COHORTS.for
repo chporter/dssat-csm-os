@@ -138,7 +138,6 @@ C=======================================================================
       REAL STMWT, WCRST, WNRST, WTNST
 
       REAL WLDOT_calc, WSDOT_calc
-      REAL ADF_daily, NDF_daily, LIG_daily, TDN_daily
       REAL C_OFF_LF, C_OFF_ST
 
 !     temp chp
@@ -267,16 +266,7 @@ C=======================================================================
       FHLEAF_c = 0.0   ; FHSTEM_c  = 0.0
       WLDOT_cohort = 0.0;WSDOT_cohort = 0.0
 
-      IF (CalcQual) THEN
-        ADF_daily = 0.0
-        NDF_daily = 0.0
-      ELSE
-        ADF_daily = -99.
-        NDF_daily = -99.
-      ENDIF
-
-      CALL PUT("MHARVEST","ADFday",ADF_daily)
-      CALL PUT("MHARVEST","NDFday",NDF_daily)
+      CALL CohortComp(DYNAMIC, DTX, TMAX)     !Input
 
       CALL OpCohorts(DYNAMIC, YRPLT,          !Input
 !     &  LFSN, LFAREA, LeafNTot, PCNLeaf, 
@@ -613,14 +603,18 @@ C=======================================================================
         ENDIF
       ENDDO
 
-!     Composition of cohorts for perennial forage model
-      IF (MODEL(1:5) == 'PRFRM') THEN
-        CALL CohortComp(DTX, TMAX,                    !Input
-     &    ADF_daily, NDF_daily, LIG_daily, TDN_daily) !Output
-        CALL PUT("MHARVEST","ADFday",ADF_daily)
-        CALL PUT("MHARVEST","NDFday",NDF_daily)
-        CALL PUT("MHARVEST","TDNday",TDN_daily)
-        CALL PUT("MHARVEST","LIGday",LIG_daily)
+!     temp chp
+      if (nlc < 100) then
+        write(34343,'("INT",2I5,500F8.4)') 
+     &    DAS, NLC, DTX, (CohortAge(I),I=1,NLC)
+        write(34344,'("INT",2I5,500I8)')
+     &    DAS, NLC, DTX, (CohortAgeDays(I),I=1,NLC)
+      endif
+
+!     Composition of cohorts for perennial forage model, only if 
+!       quality parameters were successfully read from species file.
+      IF (CalcQual) THEN
+        CALL CohortComp(DYNAMIC, DTX, TMAX)       !Input
       ENDIF
 
 !***********************************************************************

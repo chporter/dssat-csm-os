@@ -3,36 +3,59 @@
 !       of leaf and stem cohorts
 !     Currently used only for PRFRM model
 !=======================================================================
-      SUBROUTINE CohortComp(DTX, TMAX,                !Input
-     &  ADF_daily, NDF_daily, LIG_daily, TDN_daily)   !Output
+      SUBROUTINE CohortComp(DYNAMIC, DTX, TMAX)       !Input
+!    &  ADF_daily, NDF_daily, LIG_daily, TDN_daily)   !Output
 
+      USE ModuleData
       USE COHORTS_MOD
       USE IPCOHO_MOD
       IMPLICIT NONE
       SAVE
       EXTERNAL TABEX
 
+      INTEGER, INTENT(IN) :: DYNAMIC
       REAL, INTENT(IN) :: DTX, TMAX
-      REAL, INTENT(OUT) :: ADF_daily, NDF_daily, LIG_daily, TDN_daily
+!     REAL, INTENT(OUT) :: ADF_daily, NDF_daily, LIG_daily, TDN_daily
+      REAL ADF_daily, NDF_daily, LIG_daily, TDN_daily
 
       INTEGER I
       REAL ADFmass, NDFmass, TotalMass, LigMass, TABEX, TEMHEM
       REAL, DIMENSION(1:LCMax) :: ADF_Lf_c, NDF_Lf_c
       REAL, DIMENSION(1:LCMax) :: ADF_St_c, NDF_St_c
 
+!***********************************************************************
+!***********************************************************************
+!     Seasonal initialization - run once per season
+!***********************************************************************
+      IF (DYNAMIC .EQ. SEASINIT) THEN
 !-----------------------------------------------------------------------
-!     If species parameters are not available, skip quality calcs
-      IF (.NOT. CalcQual) THEN
         ADF_daily = -99.
         NDF_daily = -99.
+        LIG_daily = -99.
+        TDN_daily = -99
+
+        CALL PUT("MHARVEST","ADFday",ADF_daily)
+        CALL PUT("MHARVEST","NDFday",NDF_daily)
+        CALL PUT("MHARVEST","TDNday",TDN_daily)
+        CALL PUT("MHARVEST","LIGday",LIG_daily)
         RETURN
       ENDIF
 
+!***********************************************************************
+!***********************************************************************
+!     Emergence or integration, calculate quality
+!***********************************************************************
+!     IF (DYNAMIC .EQ. EMERG .OR.DYNAMIC .EQ. INTEGR) THEN
 !-----------------------------------------------------------------------
+      ADF_daily = 0.0
+      NDF_daily = 0.0
+      LIG_daily = 0.0
+      TDN_daily = 0.0
+
       ADFmass = 0.0
       NDFmass = 0.0
       LigMass = 0.0
-
+      
       DO I = 1, NLC
         IF (LFDM(I) > 0.0) THEN     
           IF (I ==  NLC) THEN
@@ -99,7 +122,7 @@
         ENDIF
 
 !       Calculate quality of leaf and stem for each cohort
-!       ADF and NDF are in fraction here
+!       ADF and NDF are fraction
         ADF_Lf_c(I) = LeafCellFrac(I) + LeafLigFrac(I)
         NDF_Lf_c(I) = LeafCellFrac(I) + LeafHemiFrac(I) + 
      &    LeafLigFrac(I)
@@ -169,6 +192,11 @@
         LIG_daily = 0.
         TDN_daily = 0.
       ENDIF
+
+      CALL PUT("MHARVEST","ADFday",ADF_daily)
+      CALL PUT("MHARVEST","NDFday",NDF_daily)
+      CALL PUT("MHARVEST","TDNday",TDN_daily)
+      CALL PUT("MHARVEST","LIGday",LIG_daily)
 
 !-----------------------------------------------------------------------
       RETURN

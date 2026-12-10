@@ -1,14 +1,14 @@
 !=======================================================================
       MODULE IPCOHO_MOD
 !=======================================================================
+!     Species parameters
       REAL ALPHL, ALPHS, PCHOLFF, PCHOSTF, ICMP, 
      &  MAXNMINE, NMOBMX, NVSMOB, 
      &  PROLFF, PROLFI, PROSTF, PROSTI, SENDAY, 
      &  SENCLV, SENCSV, SENNLV, SENNSV, TCMP
       REAL SENMAX(4), XSENMX(4)
 
-      LOGICAL CalcQual
-
+!     Species quality parameters
 !          Cellulose, hemicellulose, lignin
       REAL CELLFI, HCLLFI, LIGLFI,   !initial leaf
      &     CELSTI, HCLSTI, LIGSTI,   !initial stem
@@ -18,6 +18,10 @@
      &     CELSTN, HCLSTN, LIGSTN,   !minimum stem
      &     CELLFX, HCLLFX, LIGLFX,   !maximum leaf
      &     CELSTX, HCLSTX, LIGSTX    !maximum stem
+
+!     Indicates that quality parameters are available
+      LOGICAL CalcQual
+
       REAL, DIMENSION(6) ::
      &     XLHEMTEM, !Temperature array
      &     YLHEMTEM, !Rel effect on leaf cohort initial hemicellulose
@@ -66,9 +70,9 @@
       INTEGER LUNCRP,  ERR, LINC, LNUM, FOUND, ISECT
       INTEGER II, I
 
-      CalcQual = .TRUE.
+      CalcQual = .FALSE.
 !-----------------------------------------------------------------------
-!     Read in values from species file
+!     Read species file
 !-----------------------------------------------------------------------
       CALL GETLUN('FILEC', LUNCRP)
       OPEN (LUNCRP,FILE = FILECC, STATUS = 'OLD',IOSTAT=ERR)
@@ -88,6 +92,7 @@
         IF (ERR .NE. 0) CALL ERROR(ERRKEY,ERR,FILECC,LNUM)
 
         IF (MODEL(1:5) == 'PRFRM') THEN
+          CalcQual = .TRUE.
           DO I = 1, 11
             CALL IGNORE(LUNCRP,LNUM,ISECT,C80)
           ENDDO
