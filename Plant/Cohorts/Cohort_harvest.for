@@ -39,20 +39,18 @@
       REAL, DIMENSION(1:LCMax) :: ADF_St_c, NDF_St_c
       REAL TotHarvested, FHTOT, TotalRemoved
 
-!!     temp chp
-!      REAL RHOL_calc, RHOS_calc
-
 !-----------------------------------------------------------------------
       TotHarvested = 0.0
       FHLEAF_c = 0.0
       FHSTEM_c = 0.0
-      ADF_harvest = 0.0
-      NDF_harvest = 0.0
       ADFmass = 0.0
       NDFmass = 0.0
       LIGmass = 0.0
       ADF_Lf_c = 0.0; NDF_Lf_c = 0.0
       ADF_St_c = 0.0; NDF_St_c = 0.0
+      ADF_harvest = -99.
+      NDF_harvest = -99.
+      LIG_harvest = -99.
 
       IF (FHLEAF > 0.0 .OR. FHSTEM > 0.0) THEN
 
@@ -145,6 +143,7 @@
           ENDIF
         ENDDO
 
+!       Harvest quality calculations
         IF (CalcQual) THEN
           DO I = 1, NLC
 !           Calculate quality of pre-harvested leaf and stem for each cohort
@@ -171,24 +170,17 @@
           ENDDO
 
 !         Divide thru by total mass to get weighted average and convert to %
-          ADF_harvest = ADFmass / TotHarvested * 100.
-          NDF_harvest = NDFmass / TotHarvested * 100.
-          LIG_harvest = LIGmass / TotHarvested * 100.
-        ELSE
-!         Quality parameters not available
-          ADF_harvest = -99.
-          NDF_harvest = -99.
-          LIG_harvest = -99.
+          IF (TotHarvested > 0.0) THEN
+            ADF_harvest = ADFmass / TotHarvested * 100.
+            NDF_harvest = NDFmass / TotHarvested * 100.
+            LIG_harvest = LIGmass / TotHarvested * 100.
+          ENDIF
         ENDIF
 
 !       Cohort harvest values may have been adjusted, recalculate totals
         FHLEAF = SUM(FHLEAF_c)
         FHSTEM = SUM(FHSTEM_c)
         FHTOT = FHLEAF + FHSTEM
-      ELSE
-        ADF_harvest = -99.
-        NDF_harvest = -99.
-        LIG_harvest = -99.
       ENDIF
 
       CALL PUT('MHARVEST','ADF', ADF_harvest)

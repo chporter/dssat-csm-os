@@ -150,7 +150,7 @@ C=======================================================================
       CHARACTER (len=78) MSG(2)
 
       INTEGER YRDOY, YEAR, DOY, DAS, DAP, TIMDIF
-      INTEGER I, FirstCohortDAS
+      INTEGER I
 
       INTEGER, DIMENSION(LCMax) :: CohortAgeDays
 
@@ -174,6 +174,8 @@ C=======================================================================
 
       REAL WLDOT_cohort
       REAL WSDOT_cohort
+
+      LOGICAL EmergenceDay
 
 !!     Variables read from species file:
 !      REAL ALPHL, ALPHS, PROLFF, PROLFI, PROSTF, PROSTI
@@ -206,6 +208,8 @@ C=======================================================================
 !-----------------------------------------------------------------------
       CALL  IPCOHO(
      &  FILECC, MODEL)                            !Input
+
+      EmergenceDay =  .FALSE.
 
       CALL OpCohorts(DYNAMIC, YRPLT,          !Input
 !     &  LFSN, LFAREA, LeafNTot, PCNLeaf, 
@@ -288,10 +292,11 @@ C=======================================================================
 !-----------------------------------------------------------------------
 !     Initialize first cohort upon emergence
 !-------------------------------------
+      EmergenceDay =  .TRUE.
+
 !     Cohorts
       NLC = 1                             !Number of cohorts
       CohortAge(1) = DTX                  !age (ptd)
-      FirstCohortDAS = DAS                !DAS on day of first cohort
       CohortAgeDays(1) = 1                !Cohort age in days
 
 !     Leaf Cohorts
@@ -304,8 +309,10 @@ C=======================================================================
       LFNSN(1) = NGRLF - LFSN(1)          !mobile N (g/m2)
       IF (LFDM(1) > 0.0) THEN
         PCNLeaf(1) = LeafNTot(1) / LFDM(1) * 100.  ! % N
+        RHOL_c(1) = LFNSC(1) / LFDM(1)
       ELSE
         PCNLeaf(1) = 0.0
+        RHOL_c(1)  = 0.0
       ENDIF
 
 !     Leaf area
@@ -326,15 +333,36 @@ C=======================================================================
       STNSN(1) = NGRST - STSN(1)          !mobile N (g/m2) 
       IF (STDM(1) > 0.0) THEN
         PCNStem(1) = StemNTot(1) / STDM(1) * 100.  ! % N
+        RHOS_c(1) = STNSC(1) / STDM(1)
       ELSE
         PCNStem(1) = 0.0
+        RHOS_c(1)  = 0.0
       ENDIF
+
+!     Composition of cohorts for perennial forage model, only if 
+!       quality parameters were successfully read from species file.
+      IF (CalcQual) THEN
+        CALL CohortComp(DYNAMIC, DTX, TMAX)       !Input
+      ENDIF
+
+!     temp chp
+      write(34343,'("EMG",2I5,500F8.4)') 
+     &  DAS, NLC, DTX, (CohortAge(I),I=1,NLC)
+      write(34344,'("EMG",2I5,500I8)')
+     &  DAS, NLC, DTX, (CohortAgeDays(I),I=1,NLC)
 
 !***********************************************************************
 !***********************************************************************
 !     DAILY RATE/INTEGRATION
 !***********************************************************************
       ELSEIF (DYNAMIC .EQ. INTEGR) THEN
+!-----------------------------------------------------------------------
+!     Don't run the processes on newly emerged tissue
+      IF (EmergenceDay) THEN
+        EmergenceDay = .FALSE.
+        RETURN
+      ENDIF
+
 !-----------------------------------------------------------------------
 !------------------------------
 !     LEAF and STEM LOSSES
@@ -381,7 +409,7 @@ C=======================================================================
         IF (STDM(I) + WSDOT_cohort >= 1.E-10) THEN
           STDM(I) = STDM(I) + WSDOT_cohort
         ELSE
-          WSDOT_cohort = STDM(I)
+          WSDOT_cohort = -STDM(I)
           STDM(I) = 0.0
         ENDIF
 
@@ -568,17 +596,6 @@ C=======================================================================
         ENDIF
       ENDIF
 
-!***********************************************************************
-!***********************************************************************
-!     END OF DYNAMIC IF CONSTRUCT
-!***********************************************************************
-      ENDIF
-
-!***********************************************************************
-!***********************************************************************
-!     Sum over all cohorts for SEASINIT and for INTEGR
-!***********************************************************************
-      IF (DYNAMIC .EQ. EMERG .OR.DYNAMIC .EQ. INTEGR) THEN
 !-----------------------------------------------------------------------
       DO I = 1, NLC
         CohortAge(I) = CohortAge(I) + DTX  !cohort age in p-t-d
